@@ -698,6 +698,34 @@ test("AI failure stays honest; invalid review cannot save and cancelled proposal
   assert.equal(await page.evaluate(() => POS.store.get().projects.length), 0);
 });
 
+test("Add task keeps the entire DeepSeek draft when the deadline is too short", async t => {
+  const { page } = await open(t);
+  await signIn(page);
+  await page.clock.setFixedTime(new Date("2026-11-27T12:00:00"));
+  let calls = 0;
+  await page.route("**/api/plan", route => {
+    calls++;
+    return route.fulfill({ json: { title: "Playable prototype", steps: [
+      { title: "Block out a 3D level", duration: 90 }, { title: "Playtest the level", duration: 45 },
+    ] } });
+  });
+  await page.locator("#capture-btn").click();
+  await page.locator("#plan-description").fill("I want to make a 3D game");
+  await page.locator("#plan-deadline").fill("2026-11-27");
+  await page.locator("#plan-capacity").fill("120");
+  await page.locator("#plan-generate").click();
+  await page.locator("#plan-approve").waitFor();
+  const dates = page.locator('.plan-step [name="date"]');
+  assert.deepEqual(await dates.evaluateAll(inputs => inputs.map(input => input.value)), ["2026-11-27", ""]);
+  assert.match(await page.locator("#plan-message").innerText(), /won't fit/);
+  await page.locator("#plan-approve").click();
+  assert.equal(await page.evaluate(() => POS.store.get().tasks.length), 0);
+  await page.locator("#plan-deadline").fill("2026-12-04");
+  await page.locator("#plan-distribute").click();
+  assert.deepEqual(await dates.evaluateAll(inputs => inputs.map(input => input.value)), ["2026-11-27", "2026-11-30"]);
+  assert.equal(calls, 1);
+});
+
 test("focus presets pause, resume and record completed time against the task", async t => {
   const { page } = await open(t);
   await signIn(page);

@@ -26,12 +26,15 @@ test("the server works without a key and never serves private files", async (t) 
   const base = await serve(t, {});
   const app = await fetch(base);
   assert.equal(app.status, 200);
+  assert.match(app.headers.get("cache-control"), /no-store/);
   assert.match(await app.text(), /js\/deepseek\.js/);
   const status = await fetch(`${base}/api/deepseek/status`);
   assert.deepEqual(await status.json(), { configured: false });
-  const plan = await fetch(`${base}/api/plan`, { method: "POST", headers: { origin: base } });
-  assert.equal(plan.status, 401);
-  assert.match((await plan.json()).error, /Sign in/);
+  for (const path of ["/api/plan", "/api/live"]) {
+    const response = await fetch(base + path, { method: "POST", headers: { origin: base } });
+    assert.equal(response.status, 401, path);
+    assert.match((await response.json()).error, /Sign in/);
+  }
   assert.equal((await post(base, "chat", {})).status, 503);
   assert.equal((await fetch(`${base}/.env`)).status, 404);
   assert.equal((await fetch(`${base}/server.mjs`)).status, 404);

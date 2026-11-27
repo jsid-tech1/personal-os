@@ -6,12 +6,14 @@ import { dirname, extname, join, resolve } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import planning from "./functions/api.cjs";
+import live from "./functions/live.cjs";
+import { DEFAULT_LOCAL_PORT } from "./functions/origin.cjs";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const base = "https://api.deepseek.com";
 const mime = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
-  ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8",
+  ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".txt": "text/plain; charset=utf-8",
   ".otf": "font/otf", ".ttf": "font/ttf", ".woff": "font/woff", ".woff2": "font/woff2",
   ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp",
   ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".ico": "image/x-icon",
@@ -24,6 +26,7 @@ const policy = [
   "For spoken turns, favor short, conversational replies without formatting that sounds awkward when read aloud.",
 ].join(" ");
 const paths = new Set(["chat", "draft", "transcribe", "speak"]);
+const appHandlers = new Map([["/api/plan", planning.handler], ["/api/live", live.handler]]);
 
 class RequestError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -110,6 +113,7 @@ export function createPersonalServer({ key = "", fetchImpl = fetch } = {}) {
   let active = 0;
   let uses = [];
   return createServer({ requestTimeout: 30000, headersTimeout: 10000 }, async (req, res) => {
+    res.setHeader("Cache-Control", "no-store, max-age=0");
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "no-referrer");
     const host = req.headers.host || "";
@@ -132,8 +136,10 @@ export function createPersonalServer({ key = "", fetchImpl = fetch } = {}) {
         if ((req.headers.origin && req.headers.origin !== origin) || req.headers["sec-fetch-site"] === "cross-site") {
           throw new RequestError(403, "Requests must come from Personal OS.");
         }
-        if (url.pathname === "/api/plan") {
-          await planning.handler(req, res);
+        const handler = appHandlers.get(url.pathname);
+        if (handler) {
+          try { await handler(req, res); }
+          catch { throw new RequestError(500, "The server could not finish this request. Try again."); }
           return;
         }
         if (req.method === "GET" && operation === "status") {
@@ -241,11 +247,18 @@ export function createPersonalServer({ key = "", fetchImpl = fetch } = {}) {
   });
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+export function startLocalServer() {
   const env = join(root, ".env");
   if (existsSync(env)) process.loadEnvFile(env);
-  const port = Number(process.env.PORT || 8787);
-  createPersonalServer({ key: process.env.DEEPSEEK_API_KEY?.trim() }).listen(port, "127.0.0.1", () => {
-    console.log(`Personal OS: http://localhost:${port}/`);
+  const port = Number(process.env.PORT || DEFAULT_LOCAL_PORT);
+  const server = createPersonalServer({ key: process.env.DEEPSEEK_API_KEY?.trim() });
+  server.on("error", (error) => {
+    console.error(error.code === "EADDRINUSE" ? `Port ${port} is in use. If Personal OS is already running, open http://localhost:${port}/` : error.message);
+    process.exitCode = 1;
   });
+  return server.listen(port, "127.0.0.1", () => console.log(`Personal OS: http://localhost:${server.address().port}/`));
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  startLocalServer();
 }
