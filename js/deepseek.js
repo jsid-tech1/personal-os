@@ -148,7 +148,7 @@
     return new Blob([bytes.buffer], { type: "audio/wav" });
   }
 
-  async function record(signal) {
+  async function record(signal, { onLevel } = {}) {
     if (!navigator.mediaDevices?.getUserMedia || !window.AudioWorkletNode || !Audio) {
       throw new Error("Microphone recording needs a supported browser on localhost or HTTPS. You can still type.");
     }
@@ -176,7 +176,16 @@
       signal.throwIfAborted();
       const chunks = [];
       worklet = new AudioWorkletNode(audio, "pos-voice");
-      worklet.port.onmessage = (event) => { if (!ended) chunks.push(event.data); };
+      worklet.port.onmessage = (event) => {
+        if (ended) return;
+        chunks.push(event.data);
+        if (onLevel) {
+          const data = event.data;
+          let sum = 0;
+          for (let i = 0; i < data.length; i++) sum += data[i] * data[i];
+          onLevel(Math.sqrt(sum / data.length));
+        }
+      };
       const mute = audio.createGain();
       mute.gain.value = 0;
       audio.createMediaStreamSource(mic).connect(worklet).connect(mute).connect(audio.destination);

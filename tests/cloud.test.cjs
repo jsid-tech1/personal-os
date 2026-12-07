@@ -692,7 +692,7 @@ test("AI failure stays honest; invalid review cannot save and cancelled proposal
   await page.locator("#plan-manual").click();
   await page.locator('.plan-step [name="duration"]').fill("999");
   await page.locator("#plan-approve").click();
-  assert.match(await page.locator("#plan-message").innerText(), /duration/);
+  assert.match(await page.locator("#plan-approve-status").innerText(), /minutes|duration/);
   assert.equal(await page.evaluate(() => POS.store.get().tasks.length), 0);
   await page.getByRole("button", { name: "Close task planner" }).click();
   assert.equal(await page.evaluate(() => POS.store.get().projects.length), 0);
@@ -712,17 +712,19 @@ test("Add task keeps the entire DeepSeek draft when the deadline is too short", 
   await page.locator("#capture-btn").click();
   await page.locator("#plan-description").fill("I want to make a 3D game");
   await page.locator("#plan-deadline").fill("2026-11-27");
-  await page.locator("#plan-capacity").fill("120");
+  await page.locator("#plan-hours").fill("2");
   await page.locator("#plan-generate").click();
   await page.locator("#plan-approve").waitFor();
   const dates = page.locator('.plan-step [name="date"]');
   assert.deepEqual(await dates.evaluateAll(inputs => inputs.map(input => input.value)), ["2026-11-27", ""]);
-  assert.match(await page.locator("#plan-message").innerText(), /won't fit/);
-  await page.locator("#plan-approve").click();
-  assert.equal(await page.evaluate(() => POS.store.get().tasks.length), 0);
+  assert.match(await page.locator("#plan-message").innerText(), /won't fit|do not fit/);
   await page.locator("#plan-deadline").fill("2026-12-04");
   await page.locator("#plan-distribute").click();
   assert.deepEqual(await dates.evaluateAll(inputs => inputs.map(input => input.value)), ["2026-11-27", "2026-11-30"]);
+  await page.locator("#plan-approve").click();
+  assert.deepEqual(await page.evaluate(() => POS.store.get().tasks.map(t => [t.title, t.date])), [
+    ["Block out a 3D level", "2026-11-27"], ["Playtest the level", "2026-11-30"],
+  ]);
   assert.equal(calls, 1);
 });
 

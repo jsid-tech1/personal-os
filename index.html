@@ -24,8 +24,8 @@
 <link rel="preload" as="font" href="assets/fonts/NeueMontreal-Regular.otf" type="font/otf" crossorigin>
 <link rel="stylesheet" href="assets/motion/motion.css?v=mosaic1">
 <link rel="stylesheet" href="css/tokens.css?v=mosaic1"><link rel="stylesheet" href="css/base.css?v=mosaic1"><link rel="stylesheet" href="css/layout.css?v=mosaic1"><link rel="stylesheet" href="css/components.css?v=mosaic1"><link rel="stylesheet" href="css/screens.css?v=alignment1"><link rel="stylesheet" href="css/welcome.css?v=mosaic1"><link rel="stylesheet" href="css/studio.css?v=montreal1">
-<link rel="stylesheet" href="css/live.css?v=mosaic1">
-<link rel="stylesheet" href="css/readability.css?v=alignment1">
+<link rel="stylesheet" href="css/live.css?v=cymatic1">
+<link rel="stylesheet" href="css/readability.css?v=voice3">
 <link rel="stylesheet" href="css/intro.css?v=botanical-press1">
 </head>
 <body>
@@ -159,6 +159,9 @@
         </button>
         <button class="icon-btn" id="theme-btn" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false" title="Switch to dark mode"></button>
         <button class="icon-btn" id="notify-btn" aria-label="Notifications" aria-haspopup="dialog"></button>
+        <button class="btn btn-live" id="live-btn" type="button" aria-label="Start live voice">
+          <span data-icon="sparkles"></span><span>Live</span>
+        </button>
         <button class="btn btn-primary btn-capture" id="capture-btn" aria-label="Capture">
           <span data-icon="plus"></span><span>Capture</span>
         </button>
@@ -172,20 +175,21 @@
 <div id="overlay-root"></div>
 <div id="toast-root" class="toast-root" role="status" aria-live="polite"></div>
 
-<script src="js/util.js?v=mosaic1"></script>
-<script src="js/data.js?v=mosaic1"></script>
+<script src="js/util.js?v=voice2"></script>
+<script src="js/data.js?v=livefirst1"></script>
 <script src="js/store.js?v=mosaic1"></script>
 <script src="js/firebase-config.js?v=mosaic1"></script>
 <script src="js/cloud.js?v=firestore-setup1"></script>
 <script src="js/welcome.js?v=mosaic1"></script>
-<script src="js/planning.js?v=breakdown2"></script>
+<script src="js/planning.js?v=fill2"></script>
 <script src="js/mosaic.js?v=mosaic1"></script>
 <script src="js/ai.js?v=mosaic1"></script>
 <script src="js/goal-agent.js?v=deepseek1"></script>
-<script src="js/deepseek.js?v=mosaic1"></script>
-<script src="js/components.js?v=alignment1"></script>
+<script src="js/deepseek.js?v=hands1"></script>
+<script src="js/components.js?v=voice2"></script>
 <script src="js/live-core.js?v=mosaic1"></script>
-<script src="js/live.js?v=mosaic1"></script>
+<script src="js/live-orb.js?v=cymatic2"></script>
+<script src="js/live.js?v=cymatic1"></script>
 <script src="js/onboarding.js?v=mosaic1"></script>
 <script src="js/views/today.js?v=mosaic1"></script>
 <script src="js/views/brain-dump.js?v=mosaic1"></script>
@@ -203,10 +207,10 @@
 <script src="js/views/settings.js?v=firestore-setup1"></script>
 <script src="js/views/mosaic.js?v=mosaic1"></script>
 <script src="js/sync.js?v=firestore-setup1"></script>
-<script src="js/project-conversation.js?v=voice1"></script>
-<script src="js/plan-editor.js?v=breakdown2"></script>
+<script src="js/project-conversation.js?v=voice3"></script>
+<script src="js/plan-editor.js?v=hours3"></script>
 <script src="js/studio.js?v=mosaic1"></script>
-<script src="js/app.js?v=mosaic1"></script>
+<script src="js/app.js?v=livefirst1"></script>
 <script type="module" src="assets/moments/moments.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>
 </body>

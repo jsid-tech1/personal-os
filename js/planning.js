@@ -29,6 +29,32 @@
       return { title, duration, date: cursor };
     });
   }
+  /* Keeps each step's date while it fits, and moves work that overflows a day (or has no date)
+     to the next working day with room, continuing past the deadline. Used at approval time so a
+     plan that does not fit is still scheduled instead of lost. */
+  function fillDates(steps, options, existing = []) {
+    preferences(options);
+    if (!validDate(options.start) || !validDate(options.deadline) || options.deadline < options.start || options.deadline > add(options.start, 366)) throw new Error("Choose a deadline within the next year.");
+    if (!Array.isArray(steps) || !steps.length || steps.length > 100) throw new Error("A plan needs between 1 and 100 steps.");
+    const horizon = add(options.deadline, 366);
+    const loads = {};
+    existing.forEach(t => { loads[t.date] = (loads[t.date] || 0) + Number(t.duration || 0); });
+    let cursor = options.start;
+    return steps.map(step => {
+      const duration = Number(step.duration), title = String(step.title || "").trim();
+      if (!title || title.length > 200 || !Number.isInteger(duration) || duration < 5 || duration > options.capacity) throw new Error("Each step needs a title and 5–" + options.capacity + " minutes. Split longer steps.");
+      const wanted = validDate(step.date) && step.date >= options.start ? step.date : null;
+      if (wanted && wanted >= cursor && options.days.includes(date(wanted).getDay()) && (loads[wanted] || 0) + duration <= options.capacity) {
+        loads[wanted] = (loads[wanted] || 0) + duration;
+        cursor = wanted;
+        return { title, duration, date: wanted };
+      }
+      if (wanted && wanted > cursor) cursor = wanted;
+      while (cursor <= horizon && (!options.days.includes(date(cursor).getDay()) || (loads[cursor] || 0) + duration > options.capacity)) cursor = add(cursor, 1);
+      loads[cursor] = (loads[cursor] || 0) + duration;
+      return { title, duration, date: cursor };
+    });
+  }
   function schedule(steps, options, existing = []) {
     const draft = scheduleDraft(steps, options, existing);
     if (draft.some(step => !step.date)) throw new Error("This work does not fit before the deadline. Extend it, increase capacity, or reduce the plan.");
@@ -67,5 +93,5 @@
     if (/\b(?:due|by) today\b/i.test(text)) return base;
     return null;
   }
-  return { iso, add, week, validDate, preferences, scheduleDraft, schedule, validate, extractDeadline };
+  return { iso, add, week, validDate, preferences, scheduleDraft, fillDates, schedule, validate, extractDeadline };
 });

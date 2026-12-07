@@ -336,6 +336,11 @@
     const capture = document.getElementById("capture-btn");
     capture.innerHTML = icon("plus") + "<span>Capture</span>";
     capture.setAttribute("aria-label", "Capture");
+    const liveBtn = document.getElementById("live-btn");
+    if (liveBtn) {
+      liveBtn.innerHTML = icon("sparkles") + "<span>Live</span>";
+      liveBtn.setAttribute("aria-label", "Start live voice");
+    }
   }
 
   /* =========================================================
@@ -361,6 +366,20 @@
   /* =========================================================
      Boot
      ========================================================= */
+
+  /* New accounts (and older ones that have never seen it) land on Ask Live
+     once. The flag keeps a closed conversation from reopening on every visit. */
+  function welcomeLive() {
+    if (!activeAccount || !POS.live || POS.live.isOpen()) return;
+    const settings = store.get().settings || {};
+    if (settings.liveWelcome) return;
+    const route = (location.hash || "#/today").split("?")[0];
+    if (route !== "#/today") return;
+    store.actions.updateSettings({ liveWelcome: true });
+    setTimeout(() => {
+      if (activeAccount && POS.live && !POS.live.isOpen()) POS.live.open();
+    }, 120);
+  }
 
   function syncAuth(status) {
     const uid = status.user ? status.user.uid : null;
@@ -396,6 +415,7 @@
     if (signedIn) {
       render("signin");
       document.getElementById("main").focus({ preventScroll: true });
+      welcomeLive();
     } else {
       closeOverlays();
       closeNav();
@@ -432,6 +452,13 @@
     document.getElementById("search-btn").addEventListener("click", () => ui.openSearch());
     document.getElementById("notify-btn").addEventListener("click", (e) => ui.openNotificationsPopover(e.currentTarget));
     document.getElementById("capture-btn").addEventListener("click", () => ui.openCapture());
+    const liveBtn = document.getElementById("live-btn");
+    if (liveBtn) {
+      liveBtn.addEventListener("click", () => {
+        if (POS.live) POS.live.open();
+        else ui.toast("Live voice isn't available in this build. Use Capture instead.", { kind: "danger" });
+      });
+    }
     document.getElementById("avatar-btn").addEventListener("click", () => {
       if (app().classList.contains("nav-open")) closeNav();
       location.hash = "#/settings";

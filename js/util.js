@@ -197,8 +197,30 @@
     return `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${p}</svg>`;
   };
 
+  /* Best available system voice: prefers natural/neural voices over the
+     compact on-device fallback, so read-aloud doesn't sound robotic. */
+  const pickVoice = () => {
+    const synth = typeof window !== "undefined" ? window.speechSynthesis : null;
+    const voices = synth ? synth.getVoices() : [];
+    if (!voices || !voices.length) return null;
+    const language = String(navigator.language || "en").toLowerCase().slice(0, 2);
+    const score = (voice) => {
+      const name = String(voice.name || "").toLowerCase();
+      let points = 0;
+      if (String(voice.lang || "").toLowerCase().startsWith(language)) points += 40;
+      if (/natural|neural/.test(name)) points += 38;
+      if (/online|premium|enhanced/.test(name)) points += 14;
+      if (/google/.test(name)) points += 16;
+      if (/aria|jenny|emma|ava|samantha|zira|libby|sonia/.test(name)) points += 6;
+      if (/compact|espeak|robot|novelty/.test(name)) points -= 25;
+      if (voice.localService) points += 2;
+      return points;
+    };
+    return [...voices].sort((a, b) => score(b) - score(a))[0] || null;
+  };
+
   POS.util = {
-    $, $$, uid, clamp, escapeHTML, debounce, delay,
+    $, $$, uid, clamp, escapeHTML, debounce, delay, pickVoice,
     toISO, fromISO, todayISO, addDays, startOfWeek, diffDays,
     DOW, DOW_S, MON, MON_S, fmtDate, relDate,
     fmtMin, fmtMinShort, fmtDur, minutesOf, hhmmOf, nowMinutes, greeting,

@@ -13,7 +13,7 @@
       <div class="conversation-log" id="conversation-log" role="log" aria-label="Project conversation" aria-live="polite"><div class="conversation-bubble assistant"><span>Planning partner</span><p>What are you making, and where are you feeling stuck?</p></div></div>
       <form id="conversation-form"><label class="label" for="conversation-input">Your message</label><textarea class="input" id="conversation-input" rows="3" maxlength="2000" placeholder="I’m working on a typography project, but I’m not sure how to begin…"></textarea>
       <div class="conversation-controls"><button class="btn" id="conversation-mic" type="button" aria-pressed="false" ${Recognition ? "" : "hidden"}>${POS.util.icon("mic")} Start microphone</button><button class="btn btn-primary" id="conversation-send" type="submit">Send message</button><button class="btn" id="conversation-retry" type="button" hidden>Retry last message</button></div></form>
-      <p class="field-help" id="conversation-voice-help">${Recognition ? "Dictation fills the message box. Check the words before sending. Your browser’s speech service may process audio outside this device." : "Voice input is unavailable in this browser. Type here, or use your keyboard’s dictation. Try Chrome or Edge over HTTPS or localhost for browser voice input."}</p>
+      <p class="field-help" id="conversation-voice-help">${Recognition ? "The microphone types into this box. Check the words before sending." : "Voice input is unavailable in this browser. Type here, or use your keyboard’s dictation. Try Chrome or Edge over HTTPS or localhost."}</p>
       <p class="conversation-status" id="conversation-status" role="status"></p>
       <div class="conversation-controls"><button class="btn" id="conversation-read" type="button" ${canSpeak ? "disabled" : "hidden"}>Read reply aloud</button><button class="btn" id="conversation-stop-audio" type="button" hidden>Stop reading</button><button class="btn" id="conversation-reset" type="button">Start fresh</button></div>
       <div class="conversation-brief" id="conversation-brief" hidden><label class="label" for="conversation-brief-text">Your project brief</label><textarea class="input" id="conversation-brief-text" rows="4" maxlength="5000"></textarea><button class="btn btn-primary" id="conversation-use" type="button">Use this brief for my plan</button></div>
@@ -82,31 +82,46 @@
       if (busy || !Recognition || !valid()) return;
       if (listening) { stopMic(); return; }
       stopReading();
+      spokenBase = input.value.trim();
       try {
-        recognition = new Recognition(); recognition.lang = navigator.language || "en-US";
-        recognition.continuous = false; recognition.interimResults = true;
-        spokenBase = input.value.trim();
-        recognition.onstart = () => { if (!valid()) { stopMic(true); return; } listening = true; update(); say("Listening… Stop the microphone when you’re finished, then check and send your words."); };
-        recognition.onresult = event => {
-          if (!valid()) return;
-          const words = Array.from(event.results).map(result => result[0].transcript).join(" ");
-          input.value = [spokenBase, words].filter(Boolean).join(" ").slice(0, 2000);
-        };
         let failed = false;
-        recognition.onerror = event => {
-          failed = true;
-          if (valid()) { listening = false; update(); }
-          const errors = { "not-allowed": "Microphone permission was denied. Allow it in browser settings, or type your message.", "service-not-allowed": "Your browser blocked its speech service. Type your message instead.", "audio-capture": "No microphone is available. Check the connection or type your message.", "no-speech": "No speech was detected. Try again or type your message.", network: "The speech service could not connect. Your text is still here; try typing instead.", aborted: "Microphone stopped. Your text is still here." };
-          say(errors[event.error] || "Voice input stopped. Try again or type your message.");
+        let retriedNetwork = false;
+        const startListening = () => {
+          recognition = new Recognition(); recognition.lang = navigator.language || "en-US";
+          recognition.continuous = false; recognition.interimResults = true;
+          recognition.onstart = () => { if (!valid()) { stopMic(true); return; } listening = true; update(); say("Listening… Stop the microphone when you're finished, then check and send your words."); };
+          recognition.onresult = event => {
+            if (!valid()) return;
+            const words = Array.from(event.results).map(result => result[0].transcript).join(" ");
+            input.value = [spokenBase, words].filter(Boolean).join(" ").slice(0, 2000);
+          };
+          recognition.onerror = event => {
+            failed = true;
+            if (valid()) { listening = false; update(); }
+            if (event.error === "network" && !retriedNetwork && valid()) {
+              retriedNetwork = true;
+              recognition = null;
+              say("Reconnecting to the speech service…");
+              setTimeout(() => { if (valid() && !disposed) { failed = false; try { startListening(); } catch { say("The speech service could not connect. Check your internet connection, then tap the mic again."); } } }, 800);
+              return;
+            }
+            const errors = { "not-allowed": "Microphone permission was denied. Allow it in browser settings, or type your message.", "service-not-allowed": "Your browser blocked its speech service. Type your message instead.", "audio-capture": "No microphone is available. Check the connection or type your message.", "no-speech": "No speech was detected. Try again or type your message.", network: "The speech service could not connect. Dictation needs an internet connection in this browser; check yours and tap the mic again, or type.", aborted: "Microphone stopped. Your text is still here." };
+            say(errors[event.error] || "Voice input stopped. Try again or type your message.");
+          };
+          recognition.onend = () => { if (!valid()) return; listening = false; update(); if (!failed) say("Microphone off. Check your words, then send your message."); };
+          listening = true; update(); recognition.start();
         };
-        recognition.onend = () => { if (!valid()) return; listening = false; update(); if (!failed) say("Microphone off. Check your words, then send your message."); };
-        listening = true; update(); recognition.start();
+        startListening();
       } catch { listening = false; update(); say("Voice input could not start. Check microphone permission, or type your message."); }
     };
     $("#conversation-read").onclick = () => {
       if (!canSpeak || !latestReply || !valid()) return;
       stopMic(true); stopReading();
-      const utterance = new SpeechSynthesisUtterance(latestReply); utterance.lang = navigator.language || "en-US";
+      const utterance = new SpeechSynthesisUtterance(latestReply);
+      const bestVoice = POS.util.pickVoice && POS.util.pickVoice();
+      if (bestVoice) { utterance.voice = bestVoice; utterance.lang = bestVoice.lang; }
+      else utterance.lang = navigator.language || "en-US";
+      utterance.rate = 1; utterance.pitch = 1;
       utterance.onend = utterance.onerror = () => { if (valid()) $("#conversation-stop-audio").hidden = true; };
       $("#conversation-stop-audio").hidden = false; window.speechSynthesis.speak(utterance);
     };

@@ -271,3 +271,6 @@ textarea.input { height: auto; min-height: 112px; }
   .mobilebar-inner span { font-size: 12px; }
   .mobilebar-inner { min-height: 76px; }
 }
+
+/* Voice help under the project conversation: readable, not fine print. */
+#conversation-voice-help { font-size: 13px; line-height: 1.5; max-width: 62ch; }
