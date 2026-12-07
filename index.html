@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#f3f4f0">
 <title>Personal OS — Your progress takes shape</title>
 <script src="js/entry.js?v=mosaic1"></script><script src="js/theme.js?v=mosaic1"></script>
-<script src="js/intro.js?v=botanical1"></script>
+<script src="js/intro.js?v=botanical-press1"></script>
 <script src="assets/vendor/gsap.min.js?v=3.12.5" defer></script>
 <script>document.documentElement.classList.add("m-enter");</script>
 <script>document.documentElement.classList.add("mosaic-loading");</script>
@@ -23,10 +23,10 @@
 <link rel="preload" as="font" href="assets/fonts/Milesdane%20Trial.otf" type="font/otf" crossorigin>
 <link rel="preload" as="font" href="assets/fonts/NeueMontreal-Regular.otf" type="font/otf" crossorigin>
 <link rel="stylesheet" href="assets/motion/motion.css?v=mosaic1">
-<link rel="stylesheet" href="css/tokens.css?v=mosaic1"><link rel="stylesheet" href="css/base.css?v=mosaic1"><link rel="stylesheet" href="css/layout.css?v=mosaic1"><link rel="stylesheet" href="css/components.css?v=mosaic1"><link rel="stylesheet" href="css/screens.css?v=mosaic1"><link rel="stylesheet" href="css/welcome.css?v=mosaic1"><link rel="stylesheet" href="css/studio.css?v=montreal1">
+<link rel="stylesheet" href="css/tokens.css?v=mosaic1"><link rel="stylesheet" href="css/base.css?v=mosaic1"><link rel="stylesheet" href="css/layout.css?v=mosaic1"><link rel="stylesheet" href="css/components.css?v=mosaic1"><link rel="stylesheet" href="css/screens.css?v=alignment1"><link rel="stylesheet" href="css/welcome.css?v=mosaic1"><link rel="stylesheet" href="css/studio.css?v=montreal1">
 <link rel="stylesheet" href="css/live.css?v=mosaic1">
-<link rel="stylesheet" href="css/readability.css?v=readable1">
-<link rel="stylesheet" href="css/intro.css?v=botanical1">
+<link rel="stylesheet" href="css/readability.css?v=alignment1">
+<link rel="stylesheet" href="css/intro.css?v=botanical-press1">
 </head>
 <body>
 <div class="mosaic-loader" id="mosaic-loader" aria-hidden="true" inert>
@@ -46,12 +46,15 @@
 </div>
 <!-- Client-directed botanical pixel identity. Milesdane Trial + DM Mono; original geometric artwork. -->
 <a class="skip-link" href="#welcome-main">Skip to content</a>
-<!-- Bang Motion: Progress takes shape · one continuous shot · task → fragments → botanical mosaic → live hero. -->
+<!-- Progress takes shape: Blender studio footage hands its registered flower to the live page. -->
 <div class="site-intro" id="site-intro" role="dialog" aria-modal="true" aria-label="Personal OS introduction" aria-describedby="intro-description" hidden>
   <p class="sr-only" id="intro-description">A ten-second animation: finished tasks become a botanical mosaic. Skip the introduction to use Personal OS.</p>
   <div class="intro-paper" aria-hidden="true"><div class="intro-light"></div><div class="intro-texture"></div></div>
   <div class="intro-stage" aria-hidden="true">
+    <video class="intro-film" muted playsinline preload="none" disablepictureinpicture
+           data-src="assets/intro/botanical-press.webm"></video>
     <div class="intro-world">
+      <div class="intro-flat">
       <div class="intro-plan">
         <div class="intro-plan-head"><span class="pixel-mark small"><i></i><i></i><i></i><i></i></span><span>Personal OS</span><span>Today</span></div>
         <p class="intro-plan-title">One thing at a time.</p>
@@ -60,6 +63,7 @@
         <svg class="intro-cursor" viewBox="0 0 32 40"><path d="M4 3v29l8-8 6 12 6-3-6-12 11-1Z"/></svg>
       </div>
       <div class="intro-mosaic"></div>
+      </div>
       <p class="intro-statement"><span>Your progress</span><span>takes shape</span></p>
     </div>
   </div>
@@ -179,7 +183,7 @@
 <script src="js/ai.js?v=mosaic1"></script>
 <script src="js/goal-agent.js?v=deepseek1"></script>
 <script src="js/deepseek.js?v=mosaic1"></script>
-<script src="js/components.js?v=mosaic1"></script>
+<script src="js/components.js?v=alignment1"></script>
 <script src="js/live-core.js?v=mosaic1"></script>
 <script src="js/live.js?v=mosaic1"></script>
 <script src="js/onboarding.js?v=mosaic1"></script>
