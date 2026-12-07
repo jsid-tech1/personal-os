@@ -1,5 +1,7 @@
 # Firebase connection
 
+For the Vercel production site, see [Personal OS on Vercel](docs/vercel.md).
+
 Project: **personal-os-12b89**. Web SDK: **13.4.0**.
 Configuration is in `js/firebase-config.js`; the connection is in `js/cloud.js`.
 
@@ -26,7 +28,7 @@ require access to the Firebase project. Do not enable public read/write rules.
 ## Use it
 
 Serve the app with `npm run dev`, then open
-[Personal OS](http://localhost:8000) and choose **Continue with Google** on the welcome screen.
+[Personal OS](http://localhost:8787/) (or the printed URL if you set `PORT`) and choose **Continue with Google** on the welcome screen.
 Google sign-in is required; there is no guest bypass. New accounts are created on first sign-in.
 Returning Firebase sessions open the requested route automatically after authentication resolves.
 Signing out from Settings returns to welcome and closes workspace dialogs and shortcuts.

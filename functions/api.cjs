@@ -1,6 +1,7 @@
-/* Firebase verifies the caller before any model request. Secrets stay on the server. */
+/* Authenticated planning and conversation transports; secrets stay on the server. */
 const { generatePlan, validateInput, PlanningError } = require("./planner.cjs");
 const { converse } = require("./conversation.cjs");
+const { allowedOrigin } = require("./origin.cjs");
 
 async function verifyToken(token) {
   const { getApps, initializeApp } = require("firebase-admin/app");
@@ -14,9 +15,7 @@ function createHandler({ verify = verifyToken, generate = generatePlan } = {}) {
   return async function handler(req, res) {
     const send = (status, body) => { res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" }); res.end(JSON.stringify(body)); };
     if (req.method !== "POST") return send(405, { error: "Use POST." });
-    const origin = req.headers.origin;
-    const localPort = req.socket?.localPort || Number(process.env.PORT) || 8000;
-    if (origin && ![`http://localhost:${localPort}`, `http://127.0.0.1:${localPort}`, "https://personal-os-12b89.web.app", "https://personal-os-12b89.firebaseapp.com", process.env.APP_ORIGIN].includes(origin)) return send(403, { error: "Origin not allowed." });
+    if (!allowedOrigin(req)) return send(403, { error: "Origin not allowed." });
     const token = /^Bearer (.+)$/.exec(req.headers.authorization || "");
     if (!token) return send(401, { error: "Sign in before generating a plan." });
     let uid;

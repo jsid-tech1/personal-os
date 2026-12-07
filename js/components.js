@@ -716,11 +716,7 @@
           status.textContent = "";
         };
         const synth = window.speechSynthesis;
-        const findVoice = () => {
-          const voices = synth?.getVoices().filter((voice) => voice.localService) || [];
-          const language = (navigator.language || "en").split("-")[0];
-          return voices.find((voice) => voice.lang.startsWith(language)) || voices[0];
-        };
+        const findVoice = () => (U.pickVoice ? U.pickVoice() : null);
         stopSpeech = () => {
           if (activeUtterance) synth.cancel();
           activeUtterance = null;
@@ -813,6 +809,9 @@
           const spoken = new SpeechSynthesisUtterance(reply);
           activeUtterance = spoken;
           spoken.voice = voice;
+          spoken.lang = voice.lang || navigator.language || "en-US";
+          spoken.rate = 1;
+          spoken.pitch = 1;
           spoken.onend = spoken.onerror = () => {
             if (activeUtterance === spoken) activeUtterance = null;
           };

@@ -692,10 +692,40 @@ test("AI failure stays honest; invalid review cannot save and cancelled proposal
   await page.locator("#plan-manual").click();
   await page.locator('.plan-step [name="duration"]').fill("999");
   await page.locator("#plan-approve").click();
-  assert.match(await page.locator("#plan-message").innerText(), /duration/);
+  assert.match(await page.locator("#plan-approve-status").innerText(), /minutes|duration/);
   assert.equal(await page.evaluate(() => POS.store.get().tasks.length), 0);
   await page.getByRole("button", { name: "Close task planner" }).click();
   assert.equal(await page.evaluate(() => POS.store.get().projects.length), 0);
+});
+
+test("Add task keeps the entire DeepSeek draft when the deadline is too short", async t => {
+  const { page } = await open(t);
+  await signIn(page);
+  await page.clock.setFixedTime(new Date("2026-11-27T12:00:00"));
+  let calls = 0;
+  await page.route("**/api/plan", route => {
+    calls++;
+    return route.fulfill({ json: { title: "Playable prototype", steps: [
+      { title: "Block out a 3D level", duration: 90 }, { title: "Playtest the level", duration: 45 },
+    ] } });
+  });
+  await page.locator("#capture-btn").click();
+  await page.locator("#plan-description").fill("I want to make a 3D game");
+  await page.locator("#plan-deadline").fill("2026-11-27");
+  await page.locator("#plan-hours").fill("2");
+  await page.locator("#plan-generate").click();
+  await page.locator("#plan-approve").waitFor();
+  const dates = page.locator('.plan-step [name="date"]');
+  assert.deepEqual(await dates.evaluateAll(inputs => inputs.map(input => input.value)), ["2026-11-27", ""]);
+  assert.match(await page.locator("#plan-message").innerText(), /won't fit|do not fit/);
+  await page.locator("#plan-deadline").fill("2026-12-04");
+  await page.locator("#plan-distribute").click();
+  assert.deepEqual(await dates.evaluateAll(inputs => inputs.map(input => input.value)), ["2026-11-27", "2026-11-30"]);
+  await page.locator("#plan-approve").click();
+  assert.deepEqual(await page.evaluate(() => POS.store.get().tasks.map(t => [t.title, t.date])), [
+    ["Block out a 3D level", "2026-11-27"], ["Playtest the level", "2026-11-30"],
+  ]);
+  assert.equal(calls, 1);
 });
 
 test("focus presets pause, resume and record completed time against the task", async t => {

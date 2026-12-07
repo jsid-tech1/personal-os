@@ -46,6 +46,7 @@
         quietHours: "22:00 – 07:00",
         integration: { calendar: "not-connected", backup: "local" },
         onboarded: false,
+        liveWelcome: false,
       },
       reflection: { wins: [], note: "" },
       plans: {},

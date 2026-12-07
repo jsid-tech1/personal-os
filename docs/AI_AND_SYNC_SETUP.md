@@ -17,7 +17,7 @@ The existing Firebase Google sign-in remains real. Account-local task plans, cal
 1. `npm install` and `npm install --prefix functions`.
 2. Copy `.env.example` to `.env` if you do not already have one. Set `DEEPSEEK_API_KEY` and optionally `DEEPSEEK_MODEL` (default `deepseek-flash`). Do not overwrite existing secrets.
 3. Firebase Admin verifies Google sign-in tokens against `GCLOUD_PROJECT` (default `personal-os-12b89`). Token verification needs public signing certificates, not a service-account file. If you use Admin operations that require credentials, keep that JSON **outside this repository**. Never place a service account or AI key in `js/firebase-config.js`, browser storage, or a public directory.
-4. Restart `npm run dev` and open the local URL it prints (`PORT` in `.env`, or `8000` by default). Do not use a generic static file server: it cannot run the AI endpoint and may expose `.env`.
+4. Run `npm run dev` and open <http://localhost:8787/> (or the printed URL if you set `PORT`). This one server serves the app, planning, live voice, and Capture.
 
 In **Add task**, describe the project, choose your deadline and working days, and click **Generate AI plan**. DeepSeek receives the description and daily capacity. Personal OS assigns dates locally. If a step cannot fit, it stays in the review without a date. Adjust the deadline or steps and choose **Rebalance dates** without another API call. **Approve & schedule** saves only a valid schedule.
 

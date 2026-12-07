@@ -1,5 +1,11 @@
 # Intro validation
 
+## Blender edition
+
+`npm run build` passes. The dedicated intro suite with `INTRO_SHOTS=1` passes all 10 tests, including decoding the real WebM, checking transparent and painted pixels, seeking back to an identical frame, falling back when the media request fails, and releasing the decoder on skip. The existing accessibility, timing, docking and reduced-motion checks also pass.
+
+Keyframes were captured at 320, 390, 768, 1024 and 1440 pixels. The native master is 240 frames at 24 fps; the 1280×720 transparent web plate is 3,212,649 bytes. The site supplies the final responsive title and handoff. The notes below record the earlier flat edition.
+
 ## Scope
 
 This change adds the approved ten-second introduction to the existing Personal OS website. It does not redesign the homepage or change workspace, authentication, backup or planning behaviour.

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Progress takes shape · Personal OS</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: #e9eae4; color: #202923; }
+    body { display: grid; place-items: center; }
+    video { display: block; width: 100%; height: 100%; object-fit: contain; }
+    label { position: fixed; bottom: 1rem; display: flex; align-items: center; gap: .8rem;
+      width: min(26rem, 90vw); padding: .7rem 1rem; border-radius: 4px; background: #fbfcf8;
+      font: 14px/1.4 system-ui; }
+    label[hidden] { display: none; }
+    input { flex: 1; accent-color: #315b43; }
+    output { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <video id="shot" muted playsinline preload="auto" aria-label="Two completed tasks release ceramic tiles that assemble into the Personal OS flower.">
+    <source src="Progress%20Takes%20Shape.webm" type="video/webm">
+    <a href="Progress%20Takes%20Shape.webm">Watch Progress takes shape</a>
+  </video>
+  <label id="review" hidden>Time <input id="scrub" type="range" min="0" max="10" step=".01" value="0"><output id="clock">0.00 s</output></label>
+  <script>
+    const shot = document.querySelector("#shot"), scrub = document.querySelector("#scrub");
+    const flags = new URLSearchParams(location.search), reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    const debug = flags.get("debug") === "1", clean = flags.get("clean") === "1";
+    document.querySelector("#review").hidden = !debug || clean;
+    function play() { shot.play().catch(() => {}); }
+    function toggle() { if (shot.paused) play(); else shot.pause(); }
+    function draw() { scrub.value = shot.currentTime; document.querySelector("#clock").value = shot.currentTime.toFixed(2) + " s"; }
+    shot.addEventListener("loadeddata", () => {
+      if (debug || clean) return;
+      if (reduce.matches) shot.currentTime = Math.max(0, shot.duration - 1 / 24);
+      else play();
+    }, { once: true });
+    shot.addEventListener("ended", () => { if (!debug && !clean && !reduce.matches) { shot.currentTime = 0; play(); } });
+    shot.addEventListener("timeupdate", draw);
+    shot.addEventListener("click", toggle);
+    scrub.addEventListener("input", () => { shot.pause(); shot.currentTime = +scrub.value; });
+    document.addEventListener("keydown", e => {
+      if (e.target === scrub || e.ctrlKey || e.altKey || e.metaKey) return;
+      if (e.code === "Space") { e.preventDefault(); toggle(); }
+      if (e.key.toLowerCase() === "r") { shot.currentTime = 0; play(); }
+    });
+    reduce.addEventListener("change", () => { if (reduce.matches) shot.pause(); });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) shot.pause(); });
+  </script>
+</body>
+</html>

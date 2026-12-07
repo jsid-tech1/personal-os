@@ -131,7 +131,7 @@
     update({ busy: "loading", error: "", errorCode: "" });
     starting = (async () => {
       try {
-        if (location.protocol === "file:") throw new Error("Open Personal OS from its local server (node server.mjs) to use Google sign-in. Your saved work is still on this device.");
+        if (location.protocol === "file:") throw new Error("Run npm run dev and open the localhost link it prints to use Google sign-in. Your saved work is still on this device.");
         const retry = attempt > 1 ? "?retry=" + attempt : "";
         const [appSDK, authModule] = await withTimeout(Promise.all([
           import(SDK + "firebase-app.js"),

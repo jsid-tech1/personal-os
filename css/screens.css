@@ -2552,3 +2552,6 @@
   .first-task-form .btn { width: 100%; }
   .first-use-foot { align-items: stretch; }
 }
+
+/* Steps the user must date before approving. */
+.plan-step-unscheduled input[name="date"] { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(166, 60, 54, 0.14); }
