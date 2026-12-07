@@ -6,8 +6,14 @@ html.intro-running { overflow: hidden; }
 .site-intro[hidden], .intro-debug[hidden] { display: none; }
 .intro-paper { position: absolute; inset: 0; background: var(--paper); }
 .intro-light { position: absolute; inset: -30%; background: radial-gradient(ellipse at 40% 40%, var(--surface) 0%, transparent 50%), radial-gradient(ellipse at 75% 75%, color-mix(in srgb, var(--lime) 13%, transparent), transparent 55%); }
-.intro-texture { position: absolute; inset: 0; opacity: .16; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch' seed='8'/%3E%3C/filter%3E%3Cpath fill='%23808080' filter='url(%23n)' opacity='.25' d='M0 0h160v160H0z'/%3E%3C/svg%3E"); }
+.intro-texture { position: absolute; inset: 0; opacity: .16; background-size: 160px 160px; background-image: url("data:image/svg+xml,%3Csvg width='160' height='160' viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch' seed='8'/%3E%3C/filter%3E%3Cpath fill='%23808080' filter='url(%23n)' opacity='.25' d='M0 0h160v160H0z'/%3E%3C/svg%3E"); }
 .intro-stage { position: absolute; left: 50%; top: 50%; width: 1440px; height: 900px; transform: translate(-50%, -50%) scale(var(--intro-fit, 1)); }
+.intro-film { position: absolute; inset: 0 auto auto 0; display: block; visibility: hidden; height: auto; max-width: none; pointer-events: none; transform-origin: 0 0; mask-image: linear-gradient(90deg, transparent, #000 2.5%, #000 97.5%, transparent); }
+.has-studio-film .intro-film { visibility: visible; }
+.intro-flat { position: absolute; inset: 0; }
+.has-studio-film .intro-flat { opacity: var(--intro-flat-alpha, 0); }
+.has-studio-film .intro-statement { top: 730px; }
+.site-intro.has-studio-film.is-portrait .intro-statement { top: 762px; }
 .intro-world { position: absolute; inset: 0; transform-origin: 50% 50%; transform: scale(1.18); }
 .intro-plan { position: absolute; left: 400px; top: 278px; width: 640px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-lg); padding: 30px 36px 20px; transform-origin: 50% 50%; }
 .intro-plan-head { display: flex; align-items: center; gap: 12px; font-size: 15px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }

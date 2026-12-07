@@ -17,7 +17,7 @@ const mime = {
   ".otf": "font/otf", ".ttf": "font/ttf", ".woff": "font/woff", ".woff2": "font/woff2",
   ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp",
   ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".ico": "image/x-icon",
-  ".mp3": "audio/mpeg", ".mp4": "video/mp4",
+  ".mp3": "audio/mpeg", ".mp4": "video/mp4", ".webm": "video/webm",
 };
 const policy = [
   "You are the Personal OS conversation assistant. Answer general questions normally.",

@@ -14,7 +14,7 @@ before(async () => {
       const pathname = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
       const file = path.resolve(root, "." + (pathname === "/" ? "/index.html" : pathname));
       if (!file.startsWith(root + path.sep)) { res.writeHead(403).end(); return; }
-      const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".otf": "font/otf", ".woff2": "font/woff2" };
+      const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".otf": "font/otf", ".woff2": "font/woff2", ".webm": "video/webm" };
       res.setHeader("Content-Type", types[path.extname(file)] || "application/octet-stream");
       res.end(await fs.readFile(file));
     } catch (_) { res.writeHead(404).end(); }
@@ -29,11 +29,12 @@ after(async () => {
 });
 
 async function open(t, options = {}) {
-  const { url = "/?intro=1&clean=1", blockGSAP, blockStorage, ...contextOptions } = options;
+  const { url = "/?intro=1&clean=1", blockGSAP, blockStorage, blockFilm, ...contextOptions } = options;
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: "light", reducedMotion: "no-preference", ...contextOptions });
   t.after(() => context.close());
   await context.route("https://www.gstatic.com/firebasejs/**", route => route.abort());
   if (blockGSAP) await context.route("**/assets/vendor/gsap.min.js*", route => route.abort());
+  if (blockFilm) await context.route("**/assets/intro/*.webm*", route => route.abort());
   if (blockStorage) await context.addInitScript(() => {
     Object.defineProperty(window, "sessionStorage", { get() { throw new DOMException("Blocked", "SecurityError"); } });
   });
@@ -79,6 +80,45 @@ test("10-second timeline: product completion, mosaic formation, deterministic se
   assert.equal(await page.locator("#welcome").evaluate(el => el.inert), false);
   assert.equal(await page.locator("#welcome-title").evaluate(el => !!el.getClientRects().length), true);
   assert.equal(await page.evaluate(() => document.documentElement.classList.contains("intro-running")), false);
+});
+
+test("the Blender plate decodes with transparency, scrubs backwards, and releases its decoder on skip", async t => {
+  const { page } = await open(t);
+  await page.waitForSelector(".has-studio-film .intro-film");
+  async function frame(at) {
+    await page.evaluate(time => POS.intro.seek(time), at);
+    await page.waitForFunction(time => {
+      const v = document.querySelector(".intro-film");
+      return !v.seeking && v.readyState >= 2 && Math.abs(v.currentTime - time) < .01;
+    }, at);
+    return page.evaluate(() => {
+      const v = document.querySelector(".intro-film"), c = document.createElement("canvas");
+      c.width = 80; c.height = 45;
+      const g = c.getContext("2d"); g.drawImage(v, 0, 0, c.width, c.height);
+      const pixels = g.getImageData(0, 0, c.width, c.height).data;
+      let clear = 0, solid = 0, hash = 0;
+      for (let i = 0; i < pixels.length; i += 4) {
+        if (pixels[i + 3] < 5) clear++;
+        if (pixels[i + 3] > 245) solid++;
+        hash = (Math.imul(hash, 31) + pixels[i] + 3 * pixels[i + 1] + pixels[i + 3]) | 0;
+      }
+      return { clear, solid, hash };
+    });
+  }
+  const flight = await frame(4.16);
+  assert.ok(flight.clear > 300 && flight.solid > 300, "physical objects composite over the site's own paper");
+  assert.notEqual((await frame(6.98)).hash, flight.hash);
+  assert.deepEqual(await frame(4.16), flight);
+  await page.locator("#intro-skip").click();
+  assert.equal(await page.locator(".intro-film").evaluate(v => v.paused && !v.hasAttribute("src")), true);
+});
+
+test("missing 3D footage keeps the original intro usable", async t => {
+  const { page } = await open(t, { blockFilm: true });
+  await page.evaluate(() => POS.intro.seek(4));
+  assert.equal(await page.locator("#site-intro").evaluate(el => el.classList.contains("has-studio-film")), false);
+  await page.locator("#intro-skip").click();
+  assert.equal(await page.locator("#welcome").evaluate(el => el.inert), false);
 });
 
 test("pause, keyboard focus trap, Escape, and once-per-tab reload", async t => {
@@ -132,6 +172,7 @@ test("reduced motion, hash deep links, and missing GSAP never block entry", asyn
     assert.equal(await page.locator("#site-intro").isHidden(), true);
     assert.equal(await page.locator("#welcome").evaluate(el => el.inert), false);
     assert.equal(await page.evaluate(() => document.documentElement.classList.contains("intro-pending")), false);
+    assert.equal(await page.evaluate(() => performance.getEntriesByType("resource").some(e => e.name.includes("botanical-press.webm"))), false);
   }
 });
 
@@ -165,6 +206,7 @@ test("keyframe captures at desktop, tablet and phone widths", { skip: !process.e
     const { page } = await open(t, { viewport: { width, height } });
     for (const time of [0, 1.9, 3.8, 5.9, 7.5, 8.9, 9.7]) {
       await page.evaluate(time => POS.intro.seek(time), time);
+      await page.waitForFunction(() => !document.querySelector(".intro-film").seeking);
       if (time < 3) {
         const plan = await page.locator(".intro-plan").boundingBox();
         assert.ok(plan.x >= 0 && plan.x + plan.width <= width, `task panel fits ${width}px at ${time}s`);
