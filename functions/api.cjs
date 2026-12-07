@@ -1,12 +1,6 @@
-<<<<<<< HEAD
 /* Firebase verifies the caller before any model request. Secrets stay on the server. */
 const { generatePlan, validateInput, PlanningError } = require("./planner.cjs");
 const { converse } = require("./conversation.cjs");
-=======
-/* Authenticated planning and conversation transports; secrets stay on the server. */
-const { generatePlan, validateInput, PlanningError } = require("./planner.cjs");
-const { converse, validateMessages } = require("./conversation.cjs");
->>>>>>> eaa4f2317ef581e48895c55391148951989000f4
 
 async function verifyToken(token) {
   const { getApps, initializeApp } = require("firebase-admin/app");
@@ -53,15 +47,7 @@ function createHandler({ verify = verifyToken, generate = generatePlan } = {}) {
         try { body = JSON.parse(Buffer.concat(chunks).toString("utf8")); }
         catch { return send(400, { error: "Send a valid JSON goal description." }); }
       }
-<<<<<<< HEAD
       if (body?.mode === "conversation") return send(200, await converse(body));
-=======
-      if (body?.mode === "conversation") {
-        try { validateMessages(body.messages); } catch (error) { return send(400, { error: error.message }); }
-        if (!process.env.OPENAI_API_KEY) return send(503, { error: "Conversation is not configured. Set OPENAI_API_KEY on the server, or enter your brief directly." });
-        return send(200, await converse(body));
-      }
->>>>>>> eaa4f2317ef581e48895c55391148951989000f4
       const input = validateInput(body);
       send(200, await generate(input));
     } catch (error) {
